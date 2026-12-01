@@ -88,8 +88,13 @@ Directory.CreateDirectory(appPaths.ReceiptsDir);
 var defaultLogoName = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.png";
 var bundledLogo = Path.Combine(app.Environment.WebRootPath, "branding", defaultLogoName);
 var deployedLogo = Path.Combine(appPaths.BrandingDir, defaultLogoName);
-if (File.Exists(bundledLogo) && !File.Exists(deployedLogo))
-    File.Copy(bundledLogo, deployedLogo);
+if (File.Exists(bundledLogo))
+{
+  var refresh = !File.Exists(deployedLogo)
+      || new FileInfo(bundledLogo).LastWriteTimeUtc > new FileInfo(deployedLogo).LastWriteTimeUtc;
+  if (refresh)
+    File.Copy(bundledLogo, deployedLogo, overwrite: true);
+}
 
 using (var scope = app.Services.CreateScope())
 {
