@@ -53,9 +53,9 @@ export function LoginScreen() {
         }}
       >
         {logoUrl ? (
-          <Image source={{ uri: logoUrl }} style={{ width: 160, height: 72, resizeMode: 'contain' }} />
+          <Image source={{ uri: logoUrl }} style={{ width: 200, height: 200, resizeMode: 'contain' }} />
         ) : (
-          <BrandIcon size={72} />
+          <BrandIcon size={200} />
         )}
         <Text style={{ fontSize: 26, fontWeight: '900', color: colors.inkLight, marginTop: 12 }}>{t('appName')}</Text>
         <Muted>{t('tagline')}</Muted>

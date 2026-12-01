@@ -23,9 +23,9 @@ public static class BrandedDocumentBuilder
             sb.Append("background-image:url(\"").Append(safe).Append("\");background-repeat:no-repeat;background-position:center;background-size:min(70%,280px)}");
             sb.Append(".logo-header{display:block;max-height:72px;max-width:200px;object-fit:contain;margin:0 0 16px}");
         }
-        sb.Append("h1{margin:0 0 8px;font-size:1.5rem;color:#2d6a4f}.muted{color:#666;font-size:.9rem}");
+        sb.Append("h1{margin:0 0 8px;font-size:1.5rem;color:#1E5F74}.muted{color:#666;font-size:.9rem}");
         sb.Append("table{width:100%;border-collapse:collapse;margin-top:20px}th,td{text-align:start;padding:10px 0;border-bottom:1px solid #eee;vertical-align:top}");
-        sb.Append("th{width:42%;font-weight:600;color:#444}.total{font-size:1.35rem;font-weight:800;color:#2d6a4f}");
+        sb.Append("th{width:42%;font-weight:600;color:#444}.total{font-size:1.35rem;font-weight:800;color:#1E5F74}");
         sb.Append(".prose{line-height:1.55;font-size:1rem;margin-top:12px}");
         sb.Append("footer{margin-top:24px;font-size:.85rem;color:#888;text-align:center}");
         sb.Append("@media print{body{background:#fff}.card{box-shadow:none}}");

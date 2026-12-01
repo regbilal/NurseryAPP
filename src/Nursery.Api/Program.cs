@@ -85,6 +85,12 @@ Directory.CreateDirectory(appPaths.UploadsDir);
 Directory.CreateDirectory(appPaths.BrandingDir);
 Directory.CreateDirectory(appPaths.ReceiptsDir);
 
+var defaultLogoName = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.png";
+var bundledLogo = Path.Combine(app.Environment.WebRootPath, "branding", defaultLogoName);
+var deployedLogo = Path.Combine(appPaths.BrandingDir, defaultLogoName);
+if (File.Exists(bundledLogo) && !File.Exists(deployedLogo))
+    File.Copy(bundledLogo, deployedLogo);
+
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -92,6 +98,7 @@ using (var scope = app.Services.CreateScope())
     await EnsureSchemaPatchesAsync(db);
     await SeedData.EnsureAsync(db);
     await SeedData.PatchContentLocalizationsAsync(db);
+    await SeedData.PatchBrandingAsync(db);
     await MigrateChatConversationsAsync(db);
 }
 

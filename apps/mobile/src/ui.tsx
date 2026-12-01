@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -31,11 +32,16 @@ export function Screen({
   );
 }
 
+const brandLogo = require('../assets/logo.png');
+
 export function BrandIcon({ size = 40 }: { size?: number }) {
   return (
-    <View style={[styles.brandIcon, { width: size, height: size, borderRadius: size * 0.4 }]}>
-      <Text style={[styles.brandStar, { fontSize: size * 0.45 }]}>★</Text>
-    </View>
+    <Image
+      source={brandLogo}
+      style={{ width: size, height: size, borderRadius: size / 2 }}
+      resizeMode="contain"
+      accessibilityLabel="Mes Premiers Copains"
+    />
   );
 }
 

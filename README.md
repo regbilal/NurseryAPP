@@ -1,4 +1,4 @@
-# Little Stars Nursery
+# Mes Premiers Copains
 
 A nursery (crèche) app for **parents**, **educators**, and **admin**. One ASP.NET Core API, one Expo React Native client that publishes to **Android**, **iOS**, and **web**. Interface languages: **English, French, Arabic** (RTL).
 

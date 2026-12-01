@@ -23,9 +23,10 @@ public static class SeedData
         db.Nurseries.Add(new NurseryOrg
         {
             Id = nurseryId,
-            Name = "Little Stars Nursery",
-            NameAr = "حضانة النجوم الصغار",
-            NameFr = "Crèche Petites Étoiles"
+            Name = "Mes Premiers Copains",
+            NameAr = "Mes Premiers Copains",
+            NameFr = "Mes Premiers Copains",
+            LogoUrl = "/branding/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.png"
         });
 
         db.Classrooms.Add(new Classroom
@@ -294,6 +295,20 @@ public static class SeedData
             r.LocalizationsJson = """{"ar":{"kind":"فاتورة","title":"الرسوم الشهرية"},"fr":{"kind":"Facture","title":"Mensualité"}}""";
         foreach (var r in await db.Reminders.Where(r => r.Title == "Parent meeting" && r.LocalizationsJson == null).ToListAsync())
             r.LocalizationsJson = """{"ar":{"kind":"موعد","title":"لقاء أولياء الأمور"},"fr":{"kind":"Rendez-vous","title":"Réunion parents"}}""";
+        await db.SaveChangesAsync();
+    }
+
+    public static async Task PatchBrandingAsync(AppDbContext db)
+    {
+        var nurseryId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+        var nursery = await db.Nurseries.FindAsync(nurseryId);
+        if (nursery is null) return;
+
+        nursery.Name = "Mes Premiers Copains";
+        nursery.NameFr = "Mes Premiers Copains";
+        nursery.NameAr = "Mes Premiers Copains";
+        nursery.LogoUrl = "/branding/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.png";
+
         await db.SaveChangesAsync();
     }
 }

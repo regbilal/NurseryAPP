@@ -36,9 +36,9 @@ public class WeeklySummaryService(AppDbContext db, BrandingService branding)
         var logo = await branding.GetLogoDataUriAsync(child.NurseryId, ct);
         var (title, dir, footer) = lang switch
         {
-            "ar" => ("الملخص الأسبوعي", "rtl", "حضانة النجوم الصغار"),
-            "fr" => ("Résumé hebdomadaire", "ltr", "Crèche Petites Étoiles"),
-            _ => ("Weekly summary", "ltr", "Little Stars Nursery")
+            "ar" => ("الملخص الأسبوعي", "rtl", "Mes Premiers Copains"),
+            "fr" => ("Résumé hebdomadaire", "ltr", "Mes Premiers Copains"),
+            _ => ("Weekly summary", "ltr", "Mes Premiers Copains")
         };
 
         var esc = static (string? s) => WebUtility.HtmlEncode(s ?? "");

@@ -1,4 +1,4 @@
-# Little Stars — Figma / UI specification
+# Mes Premiers Copains — Figma / UI specification
 
 This document mirrors the product UI implemented in `apps/mobile`. Use it for design tools or QA checklists.
 
