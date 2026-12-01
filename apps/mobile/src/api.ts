@@ -3,16 +3,26 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const envApi = typeof process !== 'undefined' ? process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '') : undefined;
 
-const DEFAULT_API =
-  envApi ??
-  (Platform.OS === 'web'
-    ? 'http://localhost:5285'
-    : Platform.OS === 'android'
-      ? 'http://10.0.2.2:5285'
-      : 'http://localhost:5285');
+/** Public demo API (Fly). Used when the web app is not served from localhost. */
+const PUBLIC_DEMO_API = 'https://little-stars-nursery-api.fly.dev';
+
+const LOCAL_DEV_APIS = new Set(['http://localhost:5285', 'http://127.0.0.1:5285', 'http://10.0.2.2:5285']);
+
+function isLocalWebHost(): boolean {
+  if (Platform.OS !== 'web' || typeof globalThis.location === 'undefined') return true;
+  const h = globalThis.location.hostname;
+  return h === 'localhost' || h === '127.0.0.1';
+}
+
+function resolveConfiguredApi(): string {
+  if (envApi) return envApi;
+  if (Platform.OS === 'web' && !isLocalWebHost()) return PUBLIC_DEMO_API;
+  if (Platform.OS === 'android') return 'http://10.0.2.2:5285';
+  return 'http://localhost:5285';
+}
 
 let token: string | null = null;
-let base = DEFAULT_API;
+let base = resolveConfiguredApi();
 let requestLang = 'en';
 
 export function setRequestLang(lang: string) {
@@ -37,8 +47,16 @@ export async function setBaseUrl(url: string) {
 }
 
 export async function loadBaseUrl() {
-  const saved = await AsyncStorage.getItem('apiUrl');
-  if (saved) base = saved;
+  const configured = resolveConfiguredApi();
+  const saved = (await AsyncStorage.getItem('apiUrl'))?.replace(/\/$/, '');
+  if (saved && !(LOCAL_DEV_APIS.has(saved) && configured !== saved)) {
+    base = saved;
+  } else {
+    base = configured;
+    if (saved && LOCAL_DEV_APIS.has(saved)) {
+      await AsyncStorage.setItem('apiUrl', base);
+    }
+  }
   return base;
 }
 
