@@ -1,12 +1,15 @@
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+const envApi = typeof process !== 'undefined' ? process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '') : undefined;
+
 const DEFAULT_API =
-  Platform.OS === 'web'
+  envApi ??
+  (Platform.OS === 'web'
     ? 'http://localhost:5285'
     : Platform.OS === 'android'
       ? 'http://10.0.2.2:5285'
-      : 'http://localhost:5285';
+      : 'http://localhost:5285');
 
 let token: string | null = null;
 let base = DEFAULT_API;

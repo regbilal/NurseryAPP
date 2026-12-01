@@ -7,7 +7,7 @@ using Nursery.Api.Models;
 
 namespace Nursery.Api.Services;
 
-public class PaymentReceiptService(AppDbContext db, IWebHostEnvironment env, BrandingService branding)
+public class PaymentReceiptService(AppDbContext db, AppPaths paths, BrandingService branding)
 {
     public async Task<(string Number, string Url, string Html)> GenerateAsync(
         Invoice invoice,
@@ -40,7 +40,7 @@ public class PaymentReceiptService(AppDbContext db, IWebHostEnvironment env, Bra
         var logoDataUri = await branding.GetLogoDataUriAsync(child.NurseryId, ct);
         var html = BuildHtml(lang, copy, nurseryName, number, invoice.Period, child, amount, paidDate, payer?.FullName ?? "—", logoDataUri);
 
-        var dir = Path.Combine(env.ContentRootPath, "wwwroot", "receipts");
+        var dir = paths.ReceiptsDir;
         Directory.CreateDirectory(dir);
         var fileName = $"{invoice.Id}-{ReceiptTexts.NormalizeLang(lang)}.html";
         var fullPath = Path.Combine(dir, fileName);

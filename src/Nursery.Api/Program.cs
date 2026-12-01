@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Nursery.Api.Auth;
@@ -47,6 +48,7 @@ builder.Services.AddScoped<BrandingService>();
 builder.Services.AddScoped<ChatAccessService>();
 builder.Services.AddScoped<ChildAccessService>();
 builder.Services.AddScoped<MediaUploadService>();
+builder.Services.AddSingleton<AppPaths>();
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
     p.AllowAnyHeader().AllowAnyMethod().SetIsOriginAllowed(_ => true).AllowCredentials()));
 
@@ -78,7 +80,10 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-Directory.CreateDirectory(Path.Combine(app.Environment.ContentRootPath, "wwwroot", "uploads"));
+var appPaths = app.Services.GetRequiredService<AppPaths>();
+Directory.CreateDirectory(appPaths.UploadsDir);
+Directory.CreateDirectory(appPaths.BrandingDir);
+Directory.CreateDirectory(appPaths.ReceiptsDir);
 
 using (var scope = app.Services.CreateScope())
 {
@@ -93,13 +98,30 @@ using (var scope = app.Services.CreateScope())
 app.UseSwagger();
 app.UseSwaggerUI();
 app.UseCors();
-app.UseStaticFiles(new StaticFileOptions
+void UsePublicStaticFiles(string requestPath, string physicalPath)
 {
-    OnPrepareResponse = ctx =>
+    if (!Directory.Exists(physicalPath)) Directory.CreateDirectory(physicalPath);
+    app.UseStaticFiles(new StaticFileOptions
     {
-        ctx.Context.Response.Headers.Append("Access-Control-Allow-Origin", "*");
-    }
-});
+        FileProvider = new PhysicalFileProvider(physicalPath),
+        RequestPath = requestPath,
+        OnPrepareResponse = ctx => ctx.Context.Response.Headers.Append("Access-Control-Allow-Origin", "*")
+    });
+}
+
+if (appPaths.UsesExternalDataRoot)
+{
+    UsePublicStaticFiles("/uploads", appPaths.UploadsDir);
+    UsePublicStaticFiles("/branding", appPaths.BrandingDir);
+    UsePublicStaticFiles("/receipts", appPaths.ReceiptsDir);
+}
+else
+{
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        OnPrepareResponse = ctx => ctx.Context.Response.Headers.Append("Access-Control-Allow-Origin", "*")
+    });
+}
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

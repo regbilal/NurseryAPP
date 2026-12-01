@@ -4,7 +4,7 @@ using Nursery.Api.Models;
 
 namespace Nursery.Api.Services;
 
-public class BrandingService(AppDbContext db, IWebHostEnvironment env)
+public class BrandingService(AppDbContext db, AppPaths paths)
 {
     public async Task<NurseryOrg?> GetNurseryAsync(Guid nurseryId, CancellationToken ct = default) =>
         await db.Nurseries.FindAsync([nurseryId], ct);
@@ -14,8 +14,7 @@ public class BrandingService(AppDbContext db, IWebHostEnvironment env)
         var nursery = await GetNurseryAsync(nurseryId, ct);
         if (string.IsNullOrWhiteSpace(nursery?.LogoUrl)) return null;
 
-        var relative = nursery.LogoUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
-        var path = Path.Combine(env.ContentRootPath, "wwwroot", relative);
+        var path = paths.ResolvePublicUrlPath(nursery.LogoUrl);
         if (!File.Exists(path)) return null;
 
         var bytes = await File.ReadAllBytesAsync(path, ct);
@@ -32,7 +31,7 @@ public class BrandingService(AppDbContext db, IWebHostEnvironment env)
         if (ext is not (".png" or ".jpg" or ".jpeg" or ".webp" or ".svg"))
             ext = ".png";
 
-        var dir = Path.Combine(env.ContentRootPath, "wwwroot", "branding");
+        var dir = paths.BrandingDir;
         Directory.CreateDirectory(dir);
         var fileName = $"{nurseryId}{ext}";
         var fullPath = Path.Combine(dir, fileName);

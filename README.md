@@ -17,6 +17,10 @@ A nursery (crèche) app for **parents**, **educators**, and **admin**. One ASP.N
 
 On the login screen you can switch EN / FR / AR before signing in.
 
+## Public demo (free)
+
+Deploy API to **Fly.io** and the web UI to **Vercel**. Step-by-step: [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Run locally
 
 Terminal 1 — API:

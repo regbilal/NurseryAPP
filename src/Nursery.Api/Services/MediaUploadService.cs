@@ -4,7 +4,7 @@ using Nursery.Api.Models;
 
 namespace Nursery.Api.Services;
 
-public class MediaUploadService(AppDbContext db)
+public class MediaUploadService(AppDbContext db, AppPaths paths)
 {
     public async Task<List<MediaItem>> SaveForChildrenAsync(
         IFormFile file,
@@ -14,11 +14,11 @@ public class MediaUploadService(AppDbContext db)
         Guid createdByUserId)
     {
         var ids = childIds.Distinct().ToList();
-        Directory.CreateDirectory(Path.Combine("wwwroot", "uploads"));
+        Directory.CreateDirectory(paths.UploadsDir);
         var ext = Path.GetExtension(file.FileName);
         if (string.IsNullOrEmpty(ext)) ext = ".jpg";
         var name = $"{Guid.NewGuid()}{ext}";
-        var path = Path.Combine("wwwroot", "uploads", name);
+        var path = Path.Combine(paths.UploadsDir, name);
         await using (var stream = File.Create(path))
             await file.CopyToAsync(stream);
 
