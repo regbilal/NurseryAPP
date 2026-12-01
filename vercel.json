@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm ci --prefix apps/mobile",
+  "buildCommand": "npm run build:web --prefix apps/mobile",
+  "outputDirectory": "apps/mobile/dist",
+  "framework": null,
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}

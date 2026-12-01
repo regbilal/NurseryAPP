@@ -41,7 +41,22 @@ Swagger: `https://YOUR-APP.fly.dev/swagger`
 
 5. Deploy. Vercel runs `npm run build:web` and serves `dist/`.
 
+6. **Project settings (important):**
+   - **Root Directory:** either leave at repo root (uses root `vercel.json`) **or** set to `apps/mobile` (uses `apps/mobile/vercel.json`). Do not leave root unset if you only configured `apps/mobile` in the UI without setting Root Directory.
+   - **Output Directory:** leave **empty** so `vercel.json` `outputDirectory` applies (`dist` or `apps/mobile/dist`). A custom value like `public` causes a **404**.
+   - **Build Command:** leave **empty** unless you override on purpose.
+   - Redeploy after env changes (Production + Preview).
+
 Your public app URL will look like `https://nursery-app-xxx.vercel.app`.
+
+### Vercel 404 troubleshooting
+
+| Symptom | Fix |
+|---------|-----|
+| Vercel “404 NOT_FOUND” on `/` | Build did not produce `index.html` — check **Deployments → Build Logs** for `Exported: dist`. Clear **Output Directory** in project settings. |
+| Repo root import (no Root Directory) | Push latest `main`; root `vercel.json` builds `apps/mobile` into `apps/mobile/dist`. |
+| Root Directory = `apps/mobile` | Use `apps/mobile/vercel.json`; output must be `dist`. |
+| App loads but API fails | Set `EXPO_PUBLIC_API_URL=https://YOUR-APP.fly.dev` and **redeploy** (Expo bakes this in at build time). |
 
 ## 3. Test
 
