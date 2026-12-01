@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Image, Platform, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useTranslation } from 'react-i18next';
-import { api, resolveAssetUrl, uploadBrandingLogo } from '../api';
+import { api, openPaymentReceipt, resolveAssetUrl, uploadBrandingLogo } from '../api';
 import { colors, space } from '../theme';
 import { ChildHealthPanel } from '../components/ChildHealthPanel';
 import { AddAction, AppHeader, Card, Chip, EditAction, Field, InlineAction, Muted, PrimaryButton, RowActions, Screen, SectionLabel, StatCard, Title } from '../ui';
@@ -33,7 +33,7 @@ function formatDob(d: unknown) {
 }
 
 export function AdminScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const [tab, setTab] = useState<'dash' | 'kids' | 'parents' | 'classes' | 'bill' | 'staff' | 'wait' | 'brand'>('dash');
   const [banner, setBanner] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
@@ -788,17 +788,48 @@ export function AdminScreen() {
                   }}
                 />
                 {String(i.status) !== 'Paid' ? (
+                  <>
+                    <InlineAction
+                      label={t('pay')}
+                      onPress={async () => {
+                        try {
+                          await api(`/api/children/invoices/${i.id}/pay`, {
+                            method: 'POST',
+                            body: JSON.stringify({ lang: i18n.language }),
+                          });
+                          await load();
+                          Alert.alert(t('invoices'), t('receiptGenerated'), [
+                            { text: t('printReceipt'), onPress: () => void openPaymentReceipt(i.id, i18n.language) },
+                            { text: 'OK' },
+                          ]);
+                        } catch (e: any) {
+                          notify('err', e.message ?? 'Error');
+                        }
+                      }}
+                    />
+                    <InlineAction
+                      label={t('delete')}
+                      variant="delete"
+                      onPress={() =>
+                        confirmDelete(i.period, async () => {
+                          await api(`/api/children/invoices/${i.id}`, { method: 'DELETE' });
+                          await load();
+                        })
+                      }
+                    />
+                  </>
+                ) : (
                   <InlineAction
-                    label={t('delete')}
-                    variant="delete"
-                    onPress={() =>
-                      confirmDelete(i.period, async () => {
-                        await api(`/api/children/invoices/${i.id}`, { method: 'DELETE' });
-                        await load();
-                      })
-                    }
+                    label={t('printReceipt')}
+                    onPress={async () => {
+                      try {
+                        await openPaymentReceipt(i.id, i18n.language);
+                      } catch (e: any) {
+                        notify('err', e.message ?? 'Error');
+                      }
+                    }}
                   />
-                ) : null}
+                )}
                 </RowActions>
               </View>
             </Card>

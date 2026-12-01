@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { api, openPaymentReceipt } from '../api';
+import { api } from '../api';
 import { ChildHealthPanel } from '../components/ChildHealthPanel';
 import { colors } from '../theme';
 import { AppHeader, Card, Chip, Muted, PrimaryButton, Screen, SectionLabel, Title } from '../ui';
@@ -61,6 +61,7 @@ export function ChildScreen() {
   }
 
   const childId = child.id as string;
+  const isParent = user?.role === 'Parent';
 
   return (
     <Screen>
@@ -95,7 +96,7 @@ export function ChildScreen() {
             <Text style={{ color: colors.ink, fontWeight: '700' }}>
               {i.period} · {i.amount} {i.currency} · {t(String(i.status).toLowerCase())}
             </Text>
-            {i.status !== 'Paid' ? (
+            {i.status !== 'Paid' && isParent ? (
               <PrimaryButton
                 label={t('pay')}
                 color={colors.sage}
@@ -105,25 +106,14 @@ export function ChildScreen() {
                       method: 'POST',
                       body: JSON.stringify({ lang: i18n.language }),
                     });
-                    Alert.alert(t('invoices'), t('receiptGenerated'), [
-                      { text: t('viewReceipt'), onPress: () => void openPaymentReceipt(i.id, i18n.language) },
-                      { text: 'OK' },
-                    ]);
+                    Alert.alert(t('invoices'), t('paymentRecorded'));
                     await reloadCurrent();
                   } catch (e: any) {
                     Alert.alert(t('invoices'), e.message);
                   }
                 }}
               />
-            ) : (
-              <PrimaryButton label={t('viewReceipt')} onPress={async () => {
-                try {
-                  await openPaymentReceipt(i.id, i18n.language);
-                } catch (e: any) {
-                  Alert.alert(t('invoices'), e.message);
-                }
-              }} />
-            )}
+            ) : null}
           </View>
         ))}
       </Card>

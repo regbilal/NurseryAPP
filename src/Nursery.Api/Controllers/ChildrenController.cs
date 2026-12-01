@@ -347,6 +347,7 @@ public class ChildrenController(AppDbContext db, WeeklySummaryService summary, P
             inv.PaidAt = DateTimeOffset.Now;
         }
 
+        var isAdmin = User.Role() == nameof(UserRole.Admin);
         if (string.IsNullOrEmpty(inv.ReceiptUrl))
         {
             var (number, url, html) = await receipts.GenerateAsync(inv, User.Id(), lang);
@@ -372,7 +373,7 @@ public class ChildrenController(AppDbContext db, WeeklySummaryService summary, P
                 inv.PaidAt,
                 inv.ReceiptNumber,
                 inv.ReceiptUrl,
-                receiptHtml = html
+                receiptHtml = isAdmin ? html : null
             });
         }
 
@@ -392,12 +393,13 @@ public class ChildrenController(AppDbContext db, WeeklySummaryService summary, P
         });
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpGet("invoices/{invoiceId:guid}/receipt")]
     public async Task<IActionResult> Receipt(Guid invoiceId, [FromQuery] string? lang)
     {
         var inv = await db.Invoices.NotDeleted().Include(i => i.Child).FirstOrDefaultAsync(i => i.Id == invoiceId);
         if (inv is null) return NotFound();
-        if (!await CanAccess(inv.ChildId)) return Forbid();
+        if (inv.Child.NurseryId != User.NurseryId()) return Forbid();
         if (inv.Status != InvoiceStatus.Paid) return BadRequest(new { message = "Invoice is not paid" });
 
         var user = await db.Users.FindAsync(User.Id());
